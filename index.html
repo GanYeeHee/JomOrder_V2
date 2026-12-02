@@ -371,7 +371,17 @@ const I18N: Record<Language, Record<string, string>> = {
     'misc.vendor': 'Vendor', 'misc.receipt': 'Receipt', 'misc.stockRestored': 'stock restored',
     'misc.total': 'Total', 'misc.subtotal': 'Subtotal', 'misc.add': 'Add', 'misc.available': 'Available in this drop',
     'misc.tagHint': 'pills on your product cards', 'misc.addTag': 'Add',
-    'store.open': 'Drop Open', 'store.closedLabel': 'Closed',
+    'store.open': 'Open Now', 'store.closedLabel': 'Closed',
+    'guide.title': 'How JomOrder works — 3 simple steps',
+    'guide.step1': 'Pick your campus', 'guide.step1sub': 'Filter shops at your university',
+    'guide.step2': 'Order & pay with DuitNow', 'guide.step2sub': 'Scan the seller\'s QR, upload the receipt',
+    'guide.step3': 'Show your PIN & pick up', 'guide.step3sub': 'Get a 4-digit code, collect on campus',
+    'guide.try': 'Try the demo buyer account', 'guide.new': 'New here? This is a demo — click to explore instantly.',
+    'welcome.title': 'Welcome to JomOrder Pro 👋',
+    'welcome.body': 'This is a live demo of a campus ordering app. In 60 seconds you can: shop as a buyer, then manage orders as a seller.',
+    'welcome.buyer': 'I want to Shop (demo buyer)',
+    'welcome.seller': 'I want to Sell (demo seller)',
+    'welcome.skip': 'Just let me look around',
   },
   bm: {
     'nav.explore': 'Teroka Kedai', 'nav.myorders': 'Pesanan Saya', 'nav.studio': 'Studio Penjual',
@@ -497,7 +507,17 @@ const I18N: Record<Language, Record<string, string>> = {
     'misc.vendor': 'Vendor', 'misc.receipt': 'Resit', 'misc.stockRestored': 'stok dipulihkan',
     'misc.total': 'Jumlah', 'misc.subtotal': 'Subjumlah', 'misc.add': 'Tambah', 'misc.available': 'Tersedia dalam drop ini',
     'misc.tagHint': 'pil pada kad produk anda', 'misc.addTag': 'Tambah',
-    'store.open': 'Drop Buka', 'store.closedLabel': 'Tutup',
+    'store.open': 'Sedang Buka', 'store.closedLabel': 'Tutup',
+    'guide.title': 'Cara JomOrder berfungsi — 3 langkah mudah',
+    'guide.step1': 'Pilih kampus anda', 'guide.step1sub': 'Tapis kedai di universiti anda',
+    'guide.step2': 'Pesan & bayar dengan DuitNow', 'guide.step2sub': 'Imbas QR penjual, muat naik resit',
+    'guide.step3': 'Tunjukkan PIN & ambil', 'guide.step3sub': 'Dapatkan kod 4-digit, ambil di kampus',
+    'guide.try': 'Cuba akaun pembeli demo', 'guide.new': 'Baru di sini? Ini demo — klik untuk teroka serta-merta.',
+    'welcome.title': 'Selamat datang ke JomOrder Pro 👋',
+    'welcome.body': 'Ini demo langsung aplikasi pesanan kampus. Dalam 60 saat anda boleh: membeli sebagai pembeli, kemudian mengurus pesanan sebagai penjual.',
+    'welcome.buyer': 'Saya Nak Membeli (pembeli demo)',
+    'welcome.seller': 'Saya Nak Menjual (penjual demo)',
+    'welcome.skip': 'Biar saya lihat dulu',
   },
   zh: {
     'nav.explore': '探索店铺', 'nav.myorders': '我的订单', 'nav.studio': '卖家工作室',
@@ -624,6 +644,16 @@ const I18N: Record<Language, Record<string, string>> = {
     'misc.total': '合计', 'misc.subtotal': '小计', 'misc.add': '添加', 'misc.available': '本场在售',
     'misc.tagHint': '显示在商品卡片上', 'misc.addTag': '添加',
     'store.open': '营业中', 'store.closedLabel': '休息中',
+    'guide.title': 'JomOrder 使用指南 — 简单 3 步',
+    'guide.step1': '选择你的校区', 'guide.step1sub': '筛选你大学的店铺',
+    'guide.step2': '下单并用 DuitNow 付款', 'guide.step2sub': '扫卖家二维码，上传付款截图',
+    'guide.step3': '出示 PIN 码取货', 'guide.step3sub': '获得 4 位取货码，到取货点自取',
+    'guide.try': '试用买家演示账号', 'guide.new': '第一次来？这是演示 —— 点击即可立即体验。',
+    'welcome.title': '欢迎来到 JomOrder Pro 👋',
+    'welcome.body': '这是一个校园点单应用的实时演示。60 秒内你可以：以买家身份下单，再以卖家身份管理订单。',
+    'welcome.buyer': '我要购物（演示买家）',
+    'welcome.seller': '我要开店（演示卖家）',
+    'welcome.skip': '先随便看看',
   },
 };
 
@@ -1645,6 +1675,64 @@ function ZeroFeeCallout({ t }: { t: (k: string) => string }) {
    13. MARKETPLACE (uses leaderboard + chart)
    ============================================================================= */
 
+function HowItWorksGuide({ onDemoBuyer, onDemoSeller, t, lang }: {
+  onDemoBuyer: () => void; onDemoSeller: () => void; t: (k: string) => string; lang: Language;
+}) {
+  const steps = [
+    { icon: 'MapPin', title: t('guide.step1'), sub: t('guide.step1sub') },
+    { icon: 'QrCode', title: t('guide.step2'), sub: t('guide.step2sub') },
+    { icon: 'KeyRound', title: t('guide.step3'), sub: t('guide.step3sub') },
+  ];
+  return (
+    <div className="fade-in rounded-3xl border border-primary/30 bg-gradient-to-br from-primary-light/60 to-white p-5 shadow-lg dark:border-primary/30 dark:from-slate-900 dark:to-slate-950 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white"><Ic k="Compass" className="h-5 w-5 text-primary" />{t('guide.title')}</p>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={onDemoBuyer} className="press flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-white shadow transition hover:bg-primary-dark">
+            <Ic k="ShoppingBag" className="h-3.5 w-3.5" />{t('guide.try')}
+          </button>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <div key={i} className="relative flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-md"><Ic k={s.icon} className="h-5 w-5" /></span>
+            <div>
+              <p className="text-sm font-extrabold text-slate-900 dark:text-white"><span className="mr-1 text-primary">{i + 1}.</span>{s.title}</p>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{s.sub}</p>
+            </div>
+            {i < 2 && <span className="absolute -right-2.5 top-1/2 hidden -translate-y-1/2 text-slate-300 md:block"><Ic k="ChevronRight" className="h-5 w-5" /></span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WelcomeModal({ onBuyer, onSeller, onSkip, t }: {
+  onBuyer: () => void; onSeller: () => void; onSkip: () => void; t: (k: string) => string;
+}) {
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+      <div className="fade-in w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white">{t('welcome.title')}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{t('welcome.body')}</p>
+        <div className="mt-5 flex flex-col gap-2.5">
+          <button onClick={onBuyer} className="press flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-primary-dark">
+            <Ic k="ShoppingBag" className="h-4 w-4" />{t('welcome.buyer')}
+          </button>
+          <button onClick={onSeller} className="press flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-amber-600">
+            <Ic k="Store" className="h-4 w-4" />{t('welcome.seller')}
+          </button>
+          <button onClick={onSkip} className="press mt-1 rounded-xl px-4 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
+            {t('welcome.skip')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StoreCard({ store, productCount, activeQueue, avgRating, reviewCount, onVisit, onLaunch, t, lang }: {
   store: Store; productCount: number; activeQueue: number; avgRating: number; reviewCount: number;
   onVisit: () => void; onLaunch: () => void; t: (k: string) => string; lang: Language;
@@ -1698,10 +1786,10 @@ function StoreCard({ store, productCount, activeQueue, avgRating, reviewCount, o
   );
 }
 
-function MarketplacePage({ stores, products, orders, reviews, currentUser, campus, onVisit, onOpenStudio, onLaunch, setCampus, t, lang }: {
+function MarketplacePage({ stores, products, orders, reviews, currentUser, campus, onVisit, onOpenStudio, onLaunch, setCampus, onDemoUser, t, lang }: {
   stores: Store[]; products: Product[]; orders: Order[]; reviews: Review[]; currentUser: UserProfile | null;
   campus: string; onVisit: (s: Store) => void; onOpenStudio: () => void; onLaunch: (s: Store) => void;
-  setCampus: (c: string) => void;
+  setCampus: (c: string) => void; onDemoUser: (id: string) => void;
   t: (k: string) => string; lang: Language;
 }) {
   const [q, setQ] = useState('');
@@ -1746,11 +1834,11 @@ function MarketplacePage({ stores, products, orders, reviews, currentUser, campu
         <div className="absolute -bottom-8 -right-8 hidden rotate-12 opacity-20 md:block"><Ic k="Zap" className="h-48 w-48" /></div>
       </div>
 
-      {/* Campus leaderboard (Module B) */}
-      <div className="mt-6"><CampusLeaderboard campus={campus} onExploreCampus={setCampus} t={t} lang={lang} /></div>
+      {/* How-it-works guide — first thing new users see */}
+      <div className="mt-4"><HowItWorksGuide onDemoBuyer={() => onDemoUser('u-ali')} onDemoSeller={() => onDemoUser('u-chloe')} t={t} lang={lang} /></div>
 
-      {/* Analytics bento (Module C) */}
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* Search + filters */}
+      <div className="sticky top-16 z-30 -mx-4 mt-6 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur-lg dark:border-slate-800 dark:bg-slate-950/90 md:mx-0 md:rounded-3xl md:border">
         {/* Live pulse */}
         <div className="bento-hover fade-in rounded-3xl border border-slate-200 bg-white p-5 shadow-lg dark:border-slate-800 dark:bg-slate-900">
           <p className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white"><Ic k="Activity" className="h-4 w-4 text-primary" />{lang === 'zh' ? '校园实时动态' : lang === 'bm' ? 'Denyut Kampus Langsung' : 'Live Campus Pulse'}</p>
@@ -1817,6 +1905,27 @@ function MarketplacePage({ stores, products, orders, reviews, currentUser, campu
           })}
         </div>
       )}
+
+      {/* Campus leaderboard & analytics — for sellers/curious users, after the shops */}
+      <div className="mt-8"><CampusLeaderboard campus={campus} onExploreCampus={setCampus} t={t} lang={lang} /></div>
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* Live pulse */}
+        <div className="bento-hover fade-in rounded-3xl border border-slate-200 bg-white p-5 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+          <p className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white"><Ic k="Activity" className="h-4 w-4 text-primary" />{lang === 'zh' ? '校园实时动态' : lang === 'bm' ? 'Denyut Kampus Langsung' : 'Live Campus Pulse'}</p>
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300"><Ic k="Store" className="h-5 w-5" /></span>
+              <div><p className="text-xl font-extrabold leading-none text-slate-900 dark:text-white">{CAMPUS_LEADERBOARD.reduce((s, c) => s + c.active_shops, 0)}</p><p className="text-xs text-slate-500 dark:text-slate-400">{t('lb.activeShops')}</p></div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300"><Ic k="Users" className="h-5 w-5" /></span>
+              <div><p className="text-xl font-extrabold leading-none text-slate-900 dark:text-white">{CAMPUS_LEADERBOARD.reduce((s, c) => s + c.today_orders, 0)}</p><p className="text-xs text-slate-500 dark:text-slate-400">{t('lb.todayOrders')}</p></div>
+            </div>
+          </div>
+        </div>
+        <WeeklySalesChart stores={stores} orders={orders} t={t} lang={lang} />
+        <ZeroFeeCallout t={t} />
+      </div>
     </div>
   );
 }
@@ -3688,6 +3797,13 @@ function App() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [badgesOpen, setBadgesOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(() => {
+    try { return localStorage.getItem('jomorder_pro_welcome_v1') !== 'seen'; } catch (e) { return false; }
+  });
+  const dismissWelcome = () => {
+    setWelcomeOpen(false);
+    try { localStorage.setItem('jomorder_pro_welcome_v1', 'seen'); } catch (e) { console.warn('localStorage set failed', e); }
+  };
   const [proModalStore, setProModalStore] = useState<Store | null>(null);
   const [launchStore, setLaunchStore] = useState<Store | null>(null);
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
@@ -3982,6 +4098,7 @@ function App() {
             onOpenStudio={() => setPage('studio')}
             onLaunch={s => setLaunchStore(s)}
             setCampus={setCampus}
+            onDemoUser={demoLogin}
             t={t} lang={lang}
           />
         )}
@@ -4037,6 +4154,14 @@ function App() {
       <Footer onReset={resetDemo} t={t} lang={lang} />
 
       {/* Modals */}
+      {welcomeOpen && (
+        <WelcomeModal
+          onBuyer={() => { dismissWelcome(); demoLogin('u-ali'); }}
+          onSeller={() => { dismissWelcome(); demoLogin('u-chloe'); }}
+          onSkip={dismissWelcome}
+          t={t}
+        />
+      )}
       {authOpen && <AuthModal db={db} onLogin={loginUser} onClose={() => setAuthOpen(false)} t={t} lang={lang} />}
       {badgesOpen && user && <BadgeManagerModal user={user} onClose={() => setBadgesOpen(false)} onEquip={equipBadge} onToggleVisibility={toggleBadgeVisibility} t={t} lang={lang} />}
       {launchStore && <LaunchHubModal store={launchStore} onClose={() => setLaunchStore(null)} onToast={toast} t={t} lang={lang} />}
