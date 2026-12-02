@@ -382,6 +382,9 @@ const I18N: Record<Language, Record<string, string>> = {
     'welcome.buyer': 'I want to Shop (demo buyer)',
     'welcome.seller': 'I want to Sell (demo seller)',
     'welcome.skip': 'Just let me look around',
+    'geo.detected': 'You are near', 'geo.nearest': 'Your nearest campus', 'geo.apply': 'Switch to this campus',
+    'geo.asking': 'Detecting your location…', 'geo.denied': 'Location off — pick your campus manually', 'geo.error': 'Could not detect location — pick your campus below',
+    'geo.dismiss': 'Not your campus?', 'geo.km': 'km away',
   },
   bm: {
     'nav.explore': 'Teroka Kedai', 'nav.myorders': 'Pesanan Saya', 'nav.studio': 'Studio Penjual',
@@ -518,6 +521,9 @@ const I18N: Record<Language, Record<string, string>> = {
     'welcome.buyer': 'Saya Nak Membeli (pembeli demo)',
     'welcome.seller': 'Saya Nak Menjual (penjual demo)',
     'welcome.skip': 'Biar saya lihat dulu',
+    'geo.detected': 'Anda berhampiran', 'geo.nearest': 'Kampus terdekat anda', 'geo.apply': 'Tukar ke kampus ini',
+    'geo.asking': 'Mengesan lokasi anda…', 'geo.denied': 'Lokasi dimatikan — pilih kampus anda secara manual', 'geo.error': 'Tidak dapat mengesan lokasi — pilih kampus anda di bawah',
+    'geo.dismiss': 'Bukan kampus anda?', 'geo.km': 'km jauhnya',
   },
   zh: {
     'nav.explore': '探索店铺', 'nav.myorders': '我的订单', 'nav.studio': '卖家工作室',
@@ -654,6 +660,9 @@ const I18N: Record<Language, Record<string, string>> = {
     'welcome.buyer': '我要购物（演示买家）',
     'welcome.seller': '我要开店（演示卖家）',
     'welcome.skip': '先随便看看',
+    'geo.detected': '你正在附近', 'geo.nearest': '离你最近的校区', 'geo.apply': '切换到这个校区',
+    'geo.asking': '正在检测你的位置…', 'geo.denied': '定位未开启 —— 请手动选择校区', 'geo.error': '无法检测位置 —— 请在下方手动选择校区',
+    'geo.dismiss': '不是这个校区？', 'geo.km': '公里',
   },
 };
 
@@ -1675,6 +1684,80 @@ function ZeroFeeCallout({ t }: { t: (k: string) => string }) {
    13. MARKETPLACE (uses leaderboard + chart)
    ============================================================================= */
 
+/* --- Nearest-campus geolocation ( Module A2) --- */
+const CAMPUS_COORDS: Record<string, { lat: number; lng: number }> = {
+  'Universiti Malaya (UM)': { lat: 3.1204, lng: 101.6547 },
+  'Universiti Teknologi MARA (UiTM)': { lat: 3.0700, lng: 101.5080 },
+  'Universiti Tunku Abdul Rahman (UTAR)': { lat: 3.0160, lng: 101.7000 },
+  'Sunway University': { lat: 3.0668, lng: 101.6015 },
+  "Taylor's University": { lat: 3.0650, lng: 101.6187 },
+};
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371, toRad = (d: number) => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function NearestCampusBanner({ campus, onApply, onDismiss, t, lang }: {
+  campus: string; onApply: (c: string) => void; onDismiss: () => void; t: (k: string) => string; lang: Language;
+}) {
+  const [state, setState] = useState<'asking' | 'found' | 'error'>('asking');
+  const [nearest, setNearest] = useState<{ name: string; km: number } | null>(null);
+
+  useEffect(() => {
+    if (!('geolocation' in navigator)) { setState('error'); return; }
+    const timer = setTimeout(() => setState('error'), 10000); // don't hang forever
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        clearTimeout(timer);
+        let best: { name: string; km: number } | null = null;
+        for (const [name, c] of Object.entries(CAMPUS_COORDS)) {
+          const km = haversineKm(pos.coords.latitude, pos.coords.longitude, c.lat, c.lng);
+          if (!best || km < best.km) best = { name, km };
+        }
+        setNearest(best); setState('found');
+      },
+      () => { clearTimeout(timer); setState('error'); },
+      { timeout: 8000, maximumAge: 600000 },
+    );
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (state === 'asking') {
+    return (
+      <div className="fade-in flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+        <Ic k="LoaderCircle" className="h-4 w-4 animate-spin text-primary" />{t('geo.asking')}
+      </div>
+    );
+  }
+  if (state === 'error') return null; // stay quiet — manual picker is right below
+
+  const already = nearest && campus === nearest.name;
+  return (
+    <div className="fade-in flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary-light/70 to-white px-4 py-3 shadow-md dark:border-primary/30 dark:from-slate-900 dark:to-slate-950">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow"><Ic k="LocateFixed" className="h-5 w-5" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+          <span className="mr-1.5 font-semibold text-slate-500 dark:text-slate-400">{t('geo.nearest')}:</span>
+          {nearest!.name.split('(')[0].trim()}
+          <span className="ml-2 text-xs font-semibold text-slate-400">({Math.round(nearest!.km)} {t('geo.km')})</span>
+        </p>
+        {already && <p className="mt-0.5 text-xs text-primary">✓ {lang === 'zh' ? '已为你筛选好' : lang === 'bm' ? 'Ditapis untuk anda' : 'Already filtered for you'}</p>}
+      </div>
+      {!already && (
+        <>
+          <button onClick={() => onApply(nearest!.name)} className="press flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-white shadow transition hover:bg-primary-dark">
+            <Ic k="Check" className="h-3.5 w-3.5" />{t('geo.apply')}
+          </button>
+          <button onClick={onDismiss} className="press rounded-full px-2.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200">{t('geo.dismiss')}</button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function HowItWorksGuide({ onDemoBuyer, onDemoSeller, t, lang }: {
   onDemoBuyer: () => void; onDemoSeller: () => void; t: (k: string) => string; lang: Language;
 }) {
@@ -1795,6 +1878,13 @@ function MarketplacePage({ stores, products, orders, reviews, currentUser, campu
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<'All' | StoreCategory>('All');
   const [vendorFilter, setVendorFilter] = useState<'all' | 'student' | 'cottage'>('all');
+  const [geoDismissed, setGeoDismissed] = useState(() => {
+    try { return localStorage.getItem('jomorder_geo_dismissed_v1') === 'yes'; } catch (e) { return false; }
+  });
+  const dismissGeo = () => {
+    setGeoDismissed(true);
+    try { localStorage.setItem('jomorder_geo_dismissed_v1', 'yes'); } catch (e) { console.warn('localStorage set failed', e); }
+  };
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -1833,6 +1923,15 @@ function MarketplacePage({ stores, products, orders, reviews, currentUser, campu
         </div>
         <div className="absolute -bottom-8 -right-8 hidden rotate-12 opacity-20 md:block"><Ic k="Zap" className="h-48 w-48" /></div>
       </div>
+
+      {/* Nearest-campus suggestion — polite, dismissible, only when no campus is locked in */}
+      {campus === 'all' && !geoDismissed && (
+        <div className="mt-4"><NearestCampusBanner
+          campus={campus}
+          onApply={c => { setCampus(c); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onDismiss={() => dismissGeo()}
+          t={t} lang={lang} /></div>
+      )}
 
       {/* How-it-works guide — first thing new users see */}
       <div className="mt-4"><HowItWorksGuide onDemoBuyer={() => onDemoUser('u-ali')} onDemoSeller={() => onDemoUser('u-chloe')} t={t} lang={lang} /></div>
